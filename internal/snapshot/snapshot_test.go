@@ -119,6 +119,8 @@ func TestLoadInvalid(t *testing.T) {
 		"bad JSON":        `{"version": 1,`,
 		"unknown version": `{"version": 2, "apps": []}`,
 		"workspace zero":  `{"version": 1, "apps": [{"class": "zen", "workspace": 0}]}`,
+		"no apps":         `{"version": 1, "apps": []}`,
+		"mistyped key":    `{"version": 1, "apps": [{"class": "x", "workspace": 1, "comand": "x"}]}`,
 	}
 	for name, content := range tests {
 		t.Run(name, func(t *testing.T) {

@@ -55,7 +55,7 @@ Snapshots are files you can edit, in `~/.local/share/reseat/<name>.json`:
 
 `desktop` is the app's launcher entry. If an app has none, `save` tells you, and
 you can add a `command` to run instead. If both are set, `command` is used.
-Commands run in a shell, so only restore snapshot files you trust.
+Commands run in a shell (`sh`), so only restore snapshot files you trust.
 
 ## Known limits
 

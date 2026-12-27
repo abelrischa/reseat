@@ -4,6 +4,7 @@ package session
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -90,11 +91,24 @@ func Plan(apps []snapshot.App, open []hypr.Client) []Step {
 	return steps
 }
 
+// uwsmEntry matches the launcher entry names that uwsm-app accepts. It refuses
+// others, such as names with spaces, which Omarchy web apps often have.
+var uwsmEntry = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]*\.desktop$`)
+
 // CommandLine returns the shell command that starts app. uwsm-app is how
-// Omarchy starts apps; it accepts a launcher entry or a command.
+// Omarchy starts apps, so they get their own place in the session.
 func CommandLine(app snapshot.App) string {
-	if app.Command != "" {
-		return "uwsm-app -- " + app.Command
+	switch {
+	case app.Command != "":
+		return "uwsm-app -- sh -c " + quote(app.Command)
+	case uwsmEntry.MatchString(app.Desktop):
+		return "uwsm-app -- " + quote(app.Desktop)
+	default:
+		return "uwsm-app -- gtk-launch " + quote(app.Desktop)
 	}
-	return "uwsm-app -- '" + strings.ReplaceAll(app.Desktop, "'", `'\''`) + "'"
+}
+
+// quote protects s from the shell.
+func quote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }

@@ -97,10 +97,11 @@ func TestCommandLine(t *testing.T) {
 		want string
 	}{
 		{snapshot.App{Desktop: "zen.desktop"}, `uwsm-app -- 'zen.desktop'`},
-		{snapshot.App{Desktop: "Google Photos.desktop"}, `uwsm-app -- 'Google Photos.desktop'`},
-		{snapshot.App{Desktop: "Bob's.desktop"}, `uwsm-app -- 'Bob'\''s.desktop'`},
-		{snapshot.App{Command: "my-tool --flag"}, `uwsm-app -- my-tool --flag`},
-		{snapshot.App{Desktop: "zen.desktop", Command: "zen -P work"}, `uwsm-app -- zen -P work`},
+		{snapshot.App{Desktop: "Google Photos.desktop"}, `uwsm-app -- gtk-launch 'Google Photos.desktop'`},
+		{snapshot.App{Desktop: "Bob's.desktop"}, `uwsm-app -- gtk-launch 'Bob'\''s.desktop'`},
+		{snapshot.App{Command: "my-tool --flag"}, `uwsm-app -- sh -c 'my-tool --flag'`},
+		{snapshot.App{Desktop: "zen.desktop", Command: "zen -P work"}, `uwsm-app -- sh -c 'zen -P work'`},
+		{snapshot.App{Command: `cd '/my dir' && A=1 x`}, `uwsm-app -- sh -c 'cd '\''/my dir'\'' && A=1 x'`},
 	}
 	for _, test := range tests {
 		if got := CommandLine(test.app); got != test.want {

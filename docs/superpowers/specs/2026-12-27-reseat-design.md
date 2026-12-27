@@ -1,6 +1,6 @@
 # reseat: design (version 1)
 
-Status: waiting for approval
+Status: approved
 Date: 2026-12-27
 
 ## Intent
@@ -49,8 +49,8 @@ opened on the current workspace instead, while Hyprland still answered `ok`.
 **Save.** Read `hyprctl clients -j`. Skip scratchpad (special) workspaces. Find
 each window's launcher entry (`.desktop` file) from its class: first by
 `StartupWMClass`, then by file name, both ignoring case. User entries win over
-system ones. Windows that share a process become one entry, on the first
-window's workspace, and `save` says so. Windows with no launcher entry are
+system ones. Windows that share both a process and a class become one
+entry, on the first window's workspace, and `save` says so. Windows with no launcher entry are
 reported and saved without a way to launch them.
 
 **Snapshot file.** `~/.local/share/reseat/<name>.json`, readable and editable:

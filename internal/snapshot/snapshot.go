@@ -3,6 +3,7 @@
 package snapshot
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -123,11 +124,16 @@ func (s Store) Load(name string) (Snapshot, error) {
 	}
 
 	var snap Snapshot
-	if err := json.Unmarshal(data, &snap); err != nil {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields() // catches typing mistakes in edited files
+	if err := decoder.Decode(&snap); err != nil {
 		return Snapshot{}, fmt.Errorf("%s: %w", path, err)
 	}
 	if snap.Version != Version {
 		return Snapshot{}, fmt.Errorf("%s: version %d is not supported, expected %d", path, snap.Version, Version)
+	}
+	if len(snap.Apps) == 0 {
+		return Snapshot{}, fmt.Errorf("%s: there are no apps in this snapshot", path)
 	}
 	for i, app := range snap.Apps {
 		if app.Workspace < 1 {
