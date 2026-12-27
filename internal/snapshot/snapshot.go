@@ -44,7 +44,7 @@ type Snapshot struct {
 // Info summarises a snapshot for listing. Err is set if it cannot be read.
 type Info struct {
 	Name    string
-	Apps    int
+	Apps    []App
 	SavedAt time.Time
 	Err     error
 }
@@ -159,7 +159,7 @@ func (s Store) List() ([]Info, error) {
 			continue
 		}
 		snap, err := s.Load(name)
-		infos = append(infos, Info{Name: name, Apps: len(snap.Apps), SavedAt: snap.SavedAt, Err: err})
+		infos = append(infos, Info{Name: name, Apps: snap.Apps, SavedAt: snap.SavedAt, Err: err})
 	}
 	return infos, nil
 }

@@ -5,7 +5,10 @@ and open them again later or every time you log in.
 
 ```console
 $ reseat save work
-Saved "work": 5 windows
+Saved "work": 3 windows
+  workspace 1  zen
+  workspace 2  slack
+  workspace 3  notion
 
 $ reseat autostart work
 "work" will be restored after every login
@@ -40,7 +43,7 @@ reseat completion bash > ~/.local/share/bash-completion/completions/reseat
 |---|---|
 | `reseat save <name>` | Save the open apps and their workspaces. `--force` replaces an existing snapshot |
 | `reseat restore <name>` | Open the apps that are not open already. `--dry-run` only shows the plan |
-| `reseat list` | List snapshots |
+| `reseat list` | List snapshots and the apps in them |
 | `reseat delete <name>` | Delete a snapshot |
 | `reseat autostart <name>` | Restore this snapshot after every login |
 | `reseat autostart --off` | Stop doing that |

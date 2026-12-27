@@ -153,7 +153,7 @@ func TestListKeepsBrokenFiles(t *testing.T) {
 	if got[0].Err == nil {
 		t.Error("the broken file has no error")
 	}
-	if got[1].Apps != 2 || !got[1].SavedAt.Equal(sample().SavedAt) || got[1].Err != nil {
+	if !reflect.DeepEqual(got[1].Apps, sample().Apps) || !got[1].SavedAt.Equal(sample().SavedAt) || got[1].Err != nil {
 		t.Errorf("wrong details: %+v", got[1])
 	}
 }

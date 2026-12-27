@@ -116,7 +116,10 @@ func TestSave(t *testing.T) {
 	h := newHarness(t)
 	h.open("zen", "slack")
 	out, _ := h.run(0, "save", "work")
-	contains(t, out, `Saved "work": 2 windows`)
+	want := "Saved \"work\": 2 windows\n  workspace 1  zen\n  workspace 2  slack\n"
+	if out != want {
+		t.Errorf("got %q, want %q", out, want)
+	}
 
 	snap, err := h.Store.Load("work")
 	if err != nil {
@@ -216,15 +219,14 @@ func TestList(t *testing.T) {
 	}
 
 	out, _ = h.run(0, "list")
-	lines := strings.Split(strings.TrimSpace(out), "\n")
-	if len(lines) != 3 {
-		t.Fatalf("got %d lines, want 3:\n%s", len(lines), out)
-	}
-	contains(t, lines[0], "broken", "unreadable")
-	contains(t, lines[1], "personal", "1 window", "2026-12-27 19:00")
-	contains(t, lines[2], "work", "2 windows", "autostart")
-	if strings.Contains(lines[1], "autostart") {
-		t.Errorf("personal is marked as autostart: %q", lines[1])
+	want := "broken     unreadable: " + filepath.Join(h.Store.Dir, "broken.json") + ": unexpected EOF\n" +
+		"personal   1 window    2026-12-27 19:00\n" +
+		"  workspace 1  zen\n" +
+		"work       2 windows   2026-12-27 19:00   autostart\n" +
+		"  workspace 1  zen\n" +
+		"  workspace 2  slack\n"
+	if out != want {
+		t.Errorf("got:\n%s\nwant:\n%s", out, want)
 	}
 }
 

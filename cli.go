@@ -7,7 +7,6 @@ import (
 	"io"
 	"slices"
 	"strings"
-	"text/tabwriter"
 	"time"
 
 	"github.com/abelrischa/reseat/internal/autostart"
@@ -154,6 +153,7 @@ func (c *CLI) save(name string, force bool) error {
 		return err
 	}
 	fmt.Fprintf(c.Out, "Saved %q: %s\n", name, windows(len(apps)))
+	c.printApps(apps)
 	for _, note := range notes {
 		fmt.Fprintf(c.Out, "  note: %s\n", note)
 	}
@@ -213,19 +213,30 @@ func (c *CLI) list() error {
 		return err
 	}
 
-	table := tabwriter.NewWriter(c.Out, 0, 0, 3, ' ', 0)
+	width := 0
+	for _, info := range infos {
+		width = max(width, len(info.Name))
+	}
 	for _, info := range infos {
 		if info.Err != nil {
-			fmt.Fprintf(table, "%s\tunreadable: %v\n", info.Name, info.Err)
+			fmt.Fprintf(c.Out, "%-*s   unreadable: %v\n", width, info.Name, info.Err)
 			continue
 		}
 		mark := ""
 		if info.Name == current {
-			mark = "autostart"
+			mark = "   autostart"
 		}
-		fmt.Fprintf(table, "%s\t%s\t%s\t%s\n", info.Name, windows(info.Apps), info.SavedAt.Format("2006-01-02 15:04"), mark)
+		fmt.Fprintf(c.Out, "%-*s   %-9s   %s%s\n", width, info.Name, windows(len(info.Apps)), info.SavedAt.Format("2006-01-02 15:04"), mark)
+		c.printApps(info.Apps)
 	}
-	return table.Flush()
+	return nil
+}
+
+// printApps lists apps under a snapshot's heading.
+func (c *CLI) printApps(apps []snapshot.App) {
+	for _, app := range apps {
+		fmt.Fprintf(c.Out, "  workspace %d  %s\n", app.Workspace, app.Class)
+	}
 }
 
 func (c *CLI) delete(name string) error {
