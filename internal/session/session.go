@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/abelrischa/reseat/internal/hypr"
-	"github.com/abelrischa/reseat/internal/snapshot"
+	"github.com/mnabillah/reseat/internal/hypr"
+	"github.com/mnabillah/reseat/internal/snapshot"
 )
 
 // Capture turns open windows into apps to save, ordered by workspace. lookup

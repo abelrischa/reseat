@@ -8,10 +8,10 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/abelrischa/reseat/internal/autostart"
-	"github.com/abelrischa/reseat/internal/desktop"
-	"github.com/abelrischa/reseat/internal/hypr"
-	"github.com/abelrischa/reseat/internal/snapshot"
+	"github.com/mnabillah/reseat/internal/autostart"
+	"github.com/mnabillah/reseat/internal/desktop"
+	"github.com/mnabillah/reseat/internal/hypr"
+	"github.com/mnabillah/reseat/internal/snapshot"
 )
 
 func main() {

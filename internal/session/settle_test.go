@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/abelrischa/reseat/internal/hypr"
-	"github.com/abelrischa/reseat/internal/snapshot"
+	"github.com/mnabillah/reseat/internal/hypr"
+	"github.com/mnabillah/reseat/internal/snapshot"
 )
 
 // timeline is a desktop whose windows change each time it is looked at. The

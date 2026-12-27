@@ -1,3 +1,3 @@
-module github.com/abelrischa/reseat
+module github.com/mnabillah/reseat
 
 go 1.27.0
