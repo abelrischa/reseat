@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mnabillah/reseat/internal/autostart"
-	"github.com/mnabillah/reseat/internal/hypr"
-	"github.com/mnabillah/reseat/internal/snapshot"
+	"github.com/abelrischa/reseat/internal/autostart"
+	"github.com/abelrischa/reseat/internal/hypr"
+	"github.com/abelrischa/reseat/internal/snapshot"
 )
 
 type launch struct {

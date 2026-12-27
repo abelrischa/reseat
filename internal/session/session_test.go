@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mnabillah/reseat/internal/hypr"
-	"github.com/mnabillah/reseat/internal/snapshot"
+	"github.com/abelrischa/reseat/internal/hypr"
+	"github.com/abelrischa/reseat/internal/snapshot"
 )
 
 func window(class string, pid, workspace int) hypr.Client {

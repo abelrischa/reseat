@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mnabillah/reseat/internal/autostart"
-	"github.com/mnabillah/reseat/internal/hypr"
-	"github.com/mnabillah/reseat/internal/session"
-	"github.com/mnabillah/reseat/internal/snapshot"
+	"github.com/abelrischa/reseat/internal/autostart"
+	"github.com/abelrischa/reseat/internal/hypr"
+	"github.com/abelrischa/reseat/internal/session"
+	"github.com/abelrischa/reseat/internal/snapshot"
 )
 
 const usage = `reseat saves which apps are open on each workspace, and opens them again.

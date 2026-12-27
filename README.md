@@ -24,7 +24,7 @@ and Hyprland 0.57.2) and [Go](https://go.dev) 1.27 or newer
 (`omarchy install dev-env go`).
 
 ```bash
-GOBIN=~/.local/bin go install github.com/mnabillah/reseat@latest
+GOBIN=~/.local/bin go install github.com/abelrischa/reseat@latest
 ```
 
 Setting `GOBIN` matters if Go came from Omarchy. Otherwise the program goes into

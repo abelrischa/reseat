@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mnabillah/reseat/internal/hypr"
-	"github.com/mnabillah/reseat/internal/snapshot"
+	"github.com/abelrischa/reseat/internal/hypr"
+	"github.com/abelrischa/reseat/internal/snapshot"
 )
 
 // interval is how often Settle looks for new windows.
