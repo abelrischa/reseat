@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"testing"
 )
 
@@ -75,7 +76,9 @@ func TestHookRuns(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(log) != "restore work\n" {
-		t.Errorf("log is %q", log)
+	// Each run starts with the date, to tell logins apart.
+	want := regexp.MustCompile(`^== \d{4}-\d\d-\d\d \d\d:\d\d:\d\d\nrestore work\n$`)
+	if !want.Match(log) {
+		t.Errorf("log is %q, want it to match %s", log, want)
 	}
 }

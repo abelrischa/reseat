@@ -27,8 +27,10 @@ func (h Hook) Enable(name string) error {
 # Written by "reseat autostart". Turn it off with "reseat autostart --off".
 %s%s
 mkdir -p %s
-%s restore %s >>%s 2>&1
-`, marker, name, quote(filepath.Dir(h.LogPath)), quote(h.Exe), quote(name), quote(h.LogPath))
+exec >>%s 2>&1
+date '+== %%F %%T'
+%s restore %s
+`, marker, name, quote(filepath.Dir(h.LogPath)), quote(h.LogPath), quote(h.Exe), quote(name))
 
 	if err := os.MkdirAll(filepath.Dir(h.Path), 0o755); err != nil {
 		return err
