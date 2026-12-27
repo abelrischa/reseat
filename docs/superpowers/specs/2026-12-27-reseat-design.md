@@ -3,6 +3,16 @@
 Status: approved
 Date: 2026-12-27
 
+## Change after the first reboot test
+
+VS Code opened on the wrong workspace even though it was not running before. Its
+`code` command is a script that hands over to another process, and Hyprland only
+applies the workspace rule to the process it started. So `restore` now also
+waits up to 30 seconds for each launched app's window, and moves it if it is on
+the wrong workspace. It never touches windows that were open before. Where the
+text below says that version 1 does not watch for or move windows, this section
+replaces it.
+
 ## Intent
 
 After a full shutdown, get the same apps back on the same Hyprland workspaces

@@ -14,7 +14,8 @@ $ reseat autostart work
 "work" will be restored after every login
 ```
 
-`reseat` only opens apps. It never closes or moves a window.
+`reseat` never closes a window, and never moves one that was already open. If an
+app it just started opens on the wrong workspace, it moves that window.
 
 ## Install
 
@@ -75,11 +76,10 @@ Commands run in a shell (`sh`), so only restore snapshot files you trust.
   scratchpad windows are skipped.
 - Several windows of one running app are saved once. Extra windows that the app
   reopens by itself may land on the wrong workspace.
-- An app that is already running in the background can open on the current
-  workspace instead of its own. Omarchy keeps some default browsers running
-  hidden from login, so this can happen to those browsers at startup too.
-- `launched` means Hyprland accepted the request. `reseat` does not check that a
-  window appeared.
+- Some apps, such as VS Code, open on the current workspace first and are moved a
+  moment later.
+- `reseat` waits up to 30 seconds for each window. A window that opens later than
+  that stays where it opened, and the app is reported as missing.
 - Omarchy web apps may not match a launcher entry, and then need a `command`.
 - Autostart runs after every login, not only after a boot.
 

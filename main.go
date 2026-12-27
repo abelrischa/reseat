@@ -46,9 +46,10 @@ func newCLI() (*CLI, error) {
 			LogPath: filepath.Join(envOr("XDG_STATE_HOME", filepath.Join(home, ".local", "state")), "reseat", "restore.log"),
 			Exe:     exe,
 		},
-		Now: time.Now,
-		Out: os.Stdout,
-		Err: os.Stderr,
+		Now:   time.Now,
+		Sleep: time.Sleep,
+		Out:   os.Stdout,
+		Err:   os.Stderr,
 	}, nil
 }
 

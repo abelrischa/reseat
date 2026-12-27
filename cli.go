@@ -34,7 +34,11 @@ var bashCompletion string
 type Desktop interface {
 	Clients() ([]hypr.Client, error)
 	Launch(command string, workspace int) error
+	Move(address string, workspace int) error
 }
+
+// windowTimeout is how long a restore waits for windows to appear.
+const windowTimeout = 30 * time.Second
 
 // CLI holds everything the commands use, so tests can replace the parts that
 // touch the real desktop.
@@ -44,6 +48,7 @@ type CLI struct {
 	Store    snapshot.Store
 	Hook     autostart.Hook
 	Now      func() time.Time
+	Sleep    func(time.Duration)
 	Out, Err io.Writer
 }
 
@@ -171,6 +176,7 @@ func (c *CLI) restore(name string, dryRun bool) error {
 	}
 
 	failed := 0
+	var launched []snapshot.App
 	for _, step := range session.Plan(snap.Apps, open) {
 		app := step.App
 		result := ""
@@ -189,12 +195,30 @@ func (c *CLI) restore(name string, dryRun bool) error {
 				fmt.Fprintf(c.Err, "workspace %d  %s: %v\n", app.Workspace, app.Class, err)
 				continue
 			}
+			launched = append(launched, app)
 			result = "launched"
 		}
 		fmt.Fprintf(c.Out, "workspace %d  %s: %s\n", app.Workspace, app.Class, result)
 	}
+
+	outcomes, err := session.Settle(c.Desktop, launched, open, windowTimeout, c.Sleep)
+	if err != nil {
+		return err
+	}
+	for _, o := range outcomes {
+		switch {
+		case !o.Appeared:
+			failed++
+			fmt.Fprintf(c.Err, "workspace %d  %s: no window appeared within %v\n", o.App.Workspace, o.App.Class, windowTimeout)
+		case o.Err != nil:
+			failed++
+			fmt.Fprintf(c.Err, "workspace %d  %s: opened on workspace %d and could not be moved: %v\n", o.App.Workspace, o.App.Class, o.From, o.Err)
+		case o.From != o.App.Workspace:
+			fmt.Fprintf(c.Out, "workspace %d  %s: moved here from workspace %d\n", o.App.Workspace, o.App.Class, o.From)
+		}
+	}
 	if failed > 0 {
-		return fmt.Errorf("%d of %d apps could not be launched", failed, len(snap.Apps))
+		return fmt.Errorf("%d of %d apps could not be restored", failed, len(snap.Apps))
 	}
 	return nil
 }

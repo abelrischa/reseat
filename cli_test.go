@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -24,7 +25,9 @@ type launch struct {
 type fakeDesktop struct {
 	windows  []hypr.Client
 	launched []launch
-	failOn   string // launches whose command contains this fail
+	failOn   string         // launches whose command contains this fail
+	landsOn  map[string]int // class to the workspace it wrongly opens on; 0 means it never opens
+	moved    []string
 }
 
 func (f *fakeDesktop) Clients() ([]hypr.Client, error) { return f.windows, nil }
@@ -34,6 +37,18 @@ func (f *fakeDesktop) Launch(command string, workspace int) error {
 	if f.failOn != "" && strings.Contains(command, f.failOn) {
 		return errors.New("launch refused")
 	}
+	class := strings.TrimSuffix(strings.TrimPrefix(command, "uwsm-app -- '"), ".desktop'")
+	if wrong, set := f.landsOn[class]; set {
+		workspace = wrong
+	}
+	if workspace > 0 {
+		f.windows = append(f.windows, hypr.Client{Address: "new-" + class, Class: class, Workspace: hypr.Workspace{ID: workspace}})
+	}
+	return nil
+}
+
+func (f *fakeDesktop) Move(address string, workspace int) error {
+	f.moved = append(f.moved, fmt.Sprintf("%s to %d", address, workspace))
 	return nil
 }
 
@@ -59,6 +74,7 @@ func newHarness(t *testing.T) *harness {
 		Store: snapshot.Store{Dir: filepath.Join(dir, "snapshots")},
 		Hook:  autostart.Hook{Path: filepath.Join(dir, "hook"), LogPath: filepath.Join(dir, "log"), Exe: "/bin/reseat"},
 		Now:   func() time.Time { return time.Date(2026, 12, 27, 19, 0, 0, 0, time.UTC) },
+		Sleep: func(time.Duration) {},
 		Out:   &h.out,
 		Err:   &h.err,
 	}
@@ -194,6 +210,27 @@ func TestRestoreReportsUnlaunchable(t *testing.T) {
 	if len(h.desktop.launched) != 1 {
 		t.Errorf("tried %d launches, want 1", len(h.desktop.launched))
 	}
+}
+
+func TestRestoreMovesMisplacedWindow(t *testing.T) {
+	h := newHarness(t)
+	h.given("work", "zen", "code")
+	h.desktop.landsOn = map[string]int{"code": 1}
+
+	out, _ := h.run(0, "restore", "work")
+	contains(t, out, "workspace 2  code: moved here from workspace 1")
+	if want := []string{"new-code to 2"}; !reflect.DeepEqual(h.desktop.moved, want) {
+		t.Errorf("moved %q, want %q", h.desktop.moved, want)
+	}
+}
+
+func TestRestoreReportsMissingWindow(t *testing.T) {
+	h := newHarness(t)
+	h.given("work", "zen", "code")
+	h.desktop.landsOn = map[string]int{"code": 0}
+
+	_, errOut := h.run(1, "restore", "work")
+	contains(t, errOut, "workspace 2  code: no window appeared within 30s", "1 of 2 apps")
 }
 
 func TestRestoreDryRun(t *testing.T) {

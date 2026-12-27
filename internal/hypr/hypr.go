@@ -17,6 +17,7 @@ type Workspace struct {
 
 // Client is one open window.
 type Client struct {
+	Address   string    `json:"address"` // identifies the window
 	Class     string    `json:"class"`
 	PID       int       `json:"pid"`
 	Workspace Workspace `json:"workspace"`
@@ -54,14 +55,23 @@ func (h *Hyprctl) Clients() ([]Client, error) {
 // without switching to it. A nil error means the launch was accepted, not that
 // a window appeared.
 func (h *Hyprctl) Launch(command string, workspace int) error {
-	lua := fmt.Sprintf(`hl.dispatch(hl.dsp.exec_cmd(%s, { workspace = "%d silent" }))`, luaString(command), workspace)
+	return h.eval(fmt.Sprintf(`hl.dispatch(hl.dsp.exec_cmd(%s, { workspace = "%d silent" }))`, luaString(command), workspace))
+}
+
+// Move puts a window on workspace, without switching to it.
+func (h *Hyprctl) Move(address string, workspace int) error {
+	return h.eval(fmt.Sprintf(`hl.dispatch(hl.dsp.window.move({ workspace = "%d", follow = false, window = %s }))`, workspace, luaString("address:"+address)))
+}
+
+// eval runs Lua code inside Hyprland.
+func (h *Hyprctl) eval(lua string) error {
 	out, err := h.run("eval", lua)
 	if err != nil {
 		return err
 	}
 	// hyprctl can exit successfully and still report an error in its output.
 	if reply := strings.TrimSpace(string(out)); reply != "ok" {
-		return fmt.Errorf("Hyprland refused the launch: %s", reply)
+		return fmt.Errorf("Hyprland refused: %s", reply)
 	}
 	return nil
 }

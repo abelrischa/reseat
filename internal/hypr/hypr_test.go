@@ -21,14 +21,14 @@ func (f *fakeRunner) run(args ...string) ([]byte, error) {
 }
 
 func TestClients(t *testing.T) {
-	fake := &fakeRunner{output: `[{"class":"zen","pid":10,"workspace":{"id":1,"name":"1"}}]`}
+	fake := &fakeRunner{output: `[{"address":"0x5a","class":"zen","pid":10,"workspace":{"id":1,"name":"1"}}]`}
 	h := &Hyprctl{Run: fake.run}
 
 	got, err := h.Clients()
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []Client{{Class: "zen", PID: 10, Workspace: Workspace{ID: 1, Name: "1"}}}
+	want := []Client{{Address: "0x5a", Class: "zen", PID: 10, Workspace: Workspace{ID: 1, Name: "1"}}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
@@ -81,5 +81,22 @@ func TestLaunchNotOK(t *testing.T) {
 	h := &Hyprctl{Run: (&fakeRunner{output: "error: bad"}).run}
 	if err := h.Launch("x", 1); err == nil || !strings.Contains(err.Error(), "error: bad") {
 		t.Errorf("got error %v, want it to include the output", err)
+	}
+}
+
+func TestMove(t *testing.T) {
+	fake := &fakeRunner{output: "ok"}
+	h := &Hyprctl{Run: fake.run}
+
+	if err := h.Move("0x5a", 4); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"eval", `hl.dispatch(hl.dsp.window.move({ workspace = "4", follow = false, window = "address:0x5a" }))`}
+	if !reflect.DeepEqual(fake.args, want) {
+		t.Errorf("got  %q\nwant %q", fake.args, want)
+	}
+	fake.output = "error: bad"
+	if h.Move("0x5a", 4) == nil {
+		t.Error("expected an error")
 	}
 }
