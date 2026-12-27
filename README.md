@@ -27,6 +27,13 @@ Setting `GOBIN` matters if Go came from Omarchy. Otherwise the program goes into
 a folder that belongs to one Go version, and autostart stops working when you
 remove that version.
 
+For Tab completion in bash, run this and open a new terminal:
+
+```bash
+mkdir -p ~/.local/share/bash-completion/completions
+reseat completion bash > ~/.local/share/bash-completion/completions/reseat
+```
+
 ## Commands
 
 | Command | What it does |
@@ -37,6 +44,7 @@ remove that version.
 | `reseat delete <name>` | Delete a snapshot |
 | `reseat autostart <name>` | Restore this snapshot after every login |
 | `reseat autostart --off` | Stop doing that |
+| `reseat completion bash` | Print the Tab completion script for bash |
 
 ## Snapshot files
 
@@ -86,7 +94,7 @@ These do more, including saving automatically and restoring terminal folders:
 
 ```bash
 reseat autostart --off
-rm ~/.local/bin/reseat
+rm ~/.local/bin/reseat ~/.local/share/bash-completion/completions/reseat
 rm -r ~/.local/share/reseat ~/.local/state/reseat
 ```
 

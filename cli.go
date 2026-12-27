@@ -1,6 +1,7 @@
 package main
 
 import (
+	_ "embed"
 	"errors"
 	"fmt"
 	"io"
@@ -24,7 +25,11 @@ Usage:
   reseat delete <name>               delete a snapshot
   reseat autostart <name>            restore this snapshot after every login
   reseat autostart --off             stop doing that
+  reseat completion bash             print the Tab completion script for bash
 `
+
+//go:embed completion.bash
+var bashCompletion string
 
 // Desktop is what the commands need from Hyprland.
 type Desktop interface {
@@ -100,6 +105,12 @@ func (c *CLI) dispatch(args []string) error {
 			return errUsage
 		}
 		return c.list()
+	case "completion":
+		if !slices.Equal(args, []string{"bash"}) {
+			return errUsage
+		}
+		fmt.Fprint(c.Out, bashCompletion)
+		return nil
 	case "help", "--help", "-h":
 		fmt.Fprint(c.Out, usage)
 		return nil
